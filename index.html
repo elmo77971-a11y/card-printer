@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0, viewport-fit=cover">
+  <title>طابعة البطاقات</title>
+  
+  <!-- PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="طابعة البطاقات">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#e67e22">
+  <meta name="description" content="تطبيق طباعة البطاقات الاحترافي">
+  
+  <!-- أيقونات -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪪</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e67e22'/><text y='.75em' font-size='55' text-anchor='middle' x='50'>🪪</text></svg>">
+  
+  <!-- Manifest -->
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D8%B7%D8%A7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D9%82%D8%A7%D8%AA%22%2C%22short_name%22%3A%22%D8%A7%D9%84%D8%A8%D8%B7%D8%A7%D9%82%D8%A7%D8%AA%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f5f6fa%22%2C%22theme_color%22%3A%22%23e67e22%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Crect%20width%3D'100'%20height%3D'100'%20rx%3D'20'%20fill%3D'%2523e67e22'%2F%3E%3Ctext%20y%3D'.75em'%20font-size%3D'55'%20text-anchor%3D'middle'%20x%3D'50'%3E%F0%9F%AA%AA%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22100x100%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+  
+  <style>
+    :root { 
+      --primary: #2c3e50; 
+      --accent: #e67e22; 
+      --success: #27ae60; 
+      --bg: #f5f6fa;
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background: linear-gradient(145deg, #e9ecf2 0%, #f0f2f5 100%);
+      margin: 0; 
+      padding: 16px; 
+      padding-bottom: calc(20px + var(--safe-bottom));
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    .container { 
+      background: white; 
+      padding: 20px 22px 24px; 
+      border-radius: 28px; 
+      box-shadow: 0 25px 40px rgba(0,0,0,0.12); 
+      width: 100%; 
+      max-width: 520px; 
+      text-align: center;
+    }
+    h2 { 
+      color: var(--primary); 
+      margin-bottom: 22px; 
+      font-weight: 700;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    /* زر التثبيت */
+    #installBanner {
+      display: none;
+      background: #2c3e50;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+    }
+    #installBanner button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    
+    .upload-grid { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 14px; 
+      margin-bottom: 22px; 
+    }
+    .upload-card { 
+      background: #fafbfc; 
+      border: 2px dashed #ccd1d9; 
+      border-radius: 18px; 
+      padding: 16px 8px; 
+      transition: 0.3s; 
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+    }
+    .upload-card:active { 
+      border-color: var(--accent); 
+      background: #fff9f2; 
+      transform: scale(0.97);
+    }
+    .upload-card label { 
+      display: block; 
+      font-weight: 700; 
+      margin-bottom: 6px; 
+      color: var(--primary); 
+      pointer-events: none;
+      font-size: 14px;
+    }
+    .preview-box { 
+      width: 85%; 
+      height: 75px; 
+      object-fit: contain; 
+      margin-top: 6px; 
+      display: none; 
+      border-radius: 10px; 
+      border: 1px solid #e2e6ea; 
+      background: #ffffff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    .placeholder-text {
+      color: #7f8c8d;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    
+    .settings-panel { 
+      background: #f8fafd; 
+      padding: 16px; 
+      border-radius: 16px; 
+      margin-bottom: 20px; 
+      text-align: right; 
+      border: 1px solid #e9ecf0;
+    }
+    .settings-panel label { 
+      font-weight: 700; 
+      font-size: 13px; 
+      color: #2d3a4a;
+    }
+    select { 
+      width: 100%; 
+      padding: 12px 14px; 
+      border-radius: 12px; 
+      border: 1px solid #dcdfe3; 
+      margin-top: 8px; 
+      font-family: inherit;
+      font-size: 14px;
+      background: white;
+      cursor: pointer;
+    }
+    
+    .btn-main { 
+      background: var(--accent); 
+      color: white; 
+      width: 100%; 
+      padding: 16px; 
+      border: none; 
+      border-radius: 16px; 
+      font-size: 18px; 
+      font-weight: bold; 
+      cursor: pointer; 
+      transition: 0.25s; 
+      box-shadow: 0 8px 18px rgba(230, 126, 34, 0.3);
+    }
+    .btn-main:active { 
+      background: #d35400; 
+      transform: scale(0.97);
+    }
+    .btn-main:disabled { 
+      background: #b0bec5; 
+      cursor: not-allowed; 
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    
+    /* النافذة المنبثقة */
+    #editorModal { 
+      display: none; 
+      position: fixed; 
+      z-index: 1000; 
+      left: 0; 
+      top: 0; 
+      width: 100%; 
+      height: 100%; 
+      background: rgba(0,0,0,0.92); 
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    .modal-body { 
+      background: white; 
+      width: 100%; 
+      max-width: 900px; 
+      margin: auto; 
+      padding: 18px 14px 16px; 
+      border-radius: 24px; 
+      max-height: 95vh; 
+      max-height: 95dvh;
+      overflow-y: auto;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5);
+    }
+    
+    .editor-layout {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .cropper-section {
+      flex: 1 1 380px;
+      min-width: 260px;
+    }
+    .preview-section {
+      flex: 1 1 220px;
+      background: #f0f3f7;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1px solid #dce1e8;
+    }
+    .preview-section h4 {
+      margin: 0 0 10px;
+      color: #2c3e50;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .live-preview-canvas {
+      width: 100%;
+      max-width: 240px;
+      border-radius: 12px;
+      border: 2px solid white;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+      background: #fff;
+    }
+    .cropper-area { 
+      width: 100%; 
+      height: 320px; 
+      background: #1e1e1e; 
+      border-radius: 16px; 
+      overflow: hidden;
+    }
+    
+    .scanner-tools { 
+      background: #f1f4f8; 
+      padding: 14px 16px; 
+      border-radius: 14px; 
+      margin: 14px 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .scanner-tools label { 
+      display: flex; 
+      justify-content: space-between; 
+      font-weight: 700; 
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      font-size: 13px;
+    }
+    input[type="range"] { 
+      width: 100%; 
+      height: 6px; 
+      border-radius: 10px; 
+      background: #d5dbe3; 
+      accent-color: var(--accent);
+    }
+    
+    .modal-footer { 
+      display: flex; 
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    .btn-tool { 
+      background: #3a4a5a; 
+      color: white; 
+      border: none; 
+      padding: 12px 14px; 
+      border-radius: 12px; 
+      cursor: pointer; 
+      font-weight: bold;
+      transition: 0.2s;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-tool:active { filter: brightness(1.2); transform: scale(0.96); }
+    .btn-confirm { 
+      background: var(--success); 
+      flex: 2;
+      justify-content: center;
+    }
+    .btn-cancel { 
+      background: #e74c3c; 
+    }
+    
+    /* توست */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2c3e50;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: bold;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      font-size: 14px;
+    }
+    .toast.show { opacity: 1; }
+    
+    @media (max-width: 600px) {
+      .container { padding: 16px 14px 20px; }
+      .upload-grid { gap: 10px; }
+      .upload-card { min-height: 100px; padding: 12px 6px; }
+      .btn-tool { font-size: 13px; padding: 10px 12px; }
+      .cropper-area { height: 260px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- بانر التثبيت -->
+  <div id="installBanner">
+    <span>📲 ثبّت التطبيق على هاتفك</span>
+    <button id="installBtn">تثبيت</button>
+  </div>
+
+  <h2>🪪 طابعة البطاقات</h2>
+  
+  <div class="upload-grid">
+    <div class="upload-card" id="frontCardTrigger">
+      <label>📷 صورة الوجه</label>
+      <input type="file" id="fileFront" accept="image/*" capture="environment" hidden>
+      <img id="prevFront" class="preview-box" alt="معاينة الوجه">
+      <span id="textFront" class="placeholder-text">اضغط للرفع أو التصوير</span>
+    </div>
+    <div class="upload-card" id="backCardTrigger">
+      <label>🖼️ صورة الظهر</label>
+      <input type="file" id="fileBack" accept="image/*" capture="environment" hidden>
+      <img id="prevBack" class="preview-box" alt="معاينة الظهر">
+      <span id="textBack" class="placeholder-text">اضغط للرفع أو التصوير</span>
+    </div>
+  </div>
+
+  <div class="settings-panel">
+    <label>📋 عدد النسخ لكل صفحة:</label>
+    <select id="copyCount">
+      <option value="2">نسختان (صف واحد)</option>
+      <option value="4" selected>4 نسخ (صفين)</option>
+      <option value="6">6 نسخ (3 صفوف)</option>
+    </select>
+    <div style="font-size: 11px; color: #5d6d7e; margin-top: 10px; display: flex; gap: 12px; justify-content: center;">
+      <span>↔️ 0.8 سم</span>
+      <span>↕️ 1.2 سم</span>
+    </div>
+  </div>
+
+  <button id="downloadBtn" class="btn-main" disabled>⬇️ تحميل PDF للطباعة</button>
+</div>
+
+<!-- نافذة المحرر -->
+<div id="editorModal">
+  <div class="modal-body">
+    <h3 style="margin:0 0 14px; text-align:center; color:#2c3e50; font-size:18px;">✂️ قص وتعديل الصورة</h3>
+    
+    <div class="editor-layout">
+      <div class="cropper-section">
+        <div class="cropper-area">
+          <img id="rawImage" style="max-width: 100%; display: block;" alt="الصورة الأصلية">
+        </div>
+      </div>
+      <div class="preview-section">
+        <h4>🔍 معاينة تأثير السكانر</h4>
+        <canvas id="livePreviewCanvas" class="live-preview-canvas" width="240" height="152"></canvas>
+        <p style="font-size:11px; color:#5d6d7e; margin-top:6px;">حرّك الشريط لتشوف التأثير</p>
+      </div>
+    </div>
+    
+    <div class="scanner-tools">
+      <label>
+        <span>🔆 تبييض الخلفية</span>
+        <span id="rangeLabel" style="background:#2c3e50; color:white; padding:4px 12px; border-radius:20px; font-size:13px;">160</span>
+      </label>
+      <input type="range" id="threshold" min="100" max="230" value="160" step="1">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-tool" id="rotateLeftBtn">↩️</button>
+      <button class="btn-tool" id="rotateRightBtn">↪️</button>
+      <button class="btn-tool btn-confirm" id="applyEditsBtn">✅ اعتماد وقص</button>
+      <button class="btn-tool btn-cancel" id="closeEditorBtn">❌ إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  (function() {
+    // ========== PWA Installation ==========
+    let deferredPrompt;
+    const installBanner = document.getElementById('installBanner');
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBanner.style.display = 'flex';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBanner.style.display = 'none';
+        showToast('✅ تم تثبيت التطبيق بنجاح!');
+      }
+      deferredPrompt = null;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBanner.style.display = 'none';
+      deferredPrompt = null;
+    });
+
+    // ========== Toast ==========
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ========== العناصر ==========
+    const fileFront = document.getElementById('fileFront');
+    const fileBack = document.getElementById('fileBack');
+    const prevFront = document.getElementById('prevFront');
+    const prevBack = document.getElementById('prevBack');
+    const textFront = document.getElementById('textFront');
+    const textBack = document.getElementById('textBack');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyCountSelect = document.getElementById('copyCount');
+    
+    const editorModal = document.getElementById('editorModal');
+    const rawImage = document.getElementById('rawImage');
+    const thresholdInput = document.getElementById('threshold');
+    const rangeLabel = document.getElementById('rangeLabel');
+    const livePreviewCanvas = document.getElementById('livePreviewCanvas');
+    
+    let cropper = null;
+    let currentSide = 'front';
+    let processedImages = { front: null, back: null };
+    let liveUpdateTimer = null;
+
+    function updatePreview(side, base64) {
+      const img = side === 'front' ? prevFront : prevBack;
+      const text = side === 'front' ? textFront : textBack;
+      if (base64) {
+        img.src = base64;
+        img.style.display = 'block';
+        text.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        text.style.display = 'block';
+      }
+    }
+
+    function checkReady() {
+      downloadBtn.disabled = !(processedImages.front && processedImages.back);
+    }
+
+    function updateLivePreview() {
+      if (!cropper || !rawImage.src) return;
+      clearTimeout(liveUpdateTimer);
+      liveUpdateTimer = setTimeout(() => {
+        try {
+          const croppedCanvas = cropper.getCroppedCanvas();
+          if (!croppedCanvas) return;
+          const threshold = parseInt(thresholdInput.value, 10);
+          const tempCanvas = document.createElement('canvas');
+          tempCanvas.width = croppedCanvas.width;
+          tempCanvas.height = croppedCanvas.height;
+          const tempCtx = tempCanvas.getContext('2d');
+          tempCtx.drawImage(croppedCanvas, 0, 0);
+          
+          const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+          const data = imageData.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            const finalColor = (gray > threshold) ? 255 : Math.min(255, gray * 0.9);
+            data[i] = data[i + 1] = data[i + 2] = finalColor;
+          }
+          tempCtx.putImageData(imageData, 0, 0);
+          
+          const ctx = livePreviewCanvas.getContext('2d');
+          ctx.clearRect(0, 0, livePreviewCanvas.width, livePreviewCanvas.height);
+          const scale = Math.min(livePreviewCanvas.width / tempCanvas.width, livePreviewCanvas.height / tempCanvas.height);
+          const x = (livePreviewCanvas.width - tempCanvas.width * scale) / 2;
+          const y = (livePreviewCanvas.height - tempCanvas.height * scale) / 2;
+          ctx.drawImage(tempCanvas, x, y, tempCanvas.width * scale, tempCanvas.height * scale);
+        } catch (e) {}
+      }, 80);
+    }
+
+    function openEditor(dataUrl, side) {
+      currentSide = side;
+      rawImage.src = dataUrl;
+      editorModal.style.display = 'flex';
+      if (cropper) { cropper.destroy(); cropper = null; }
+      cropper = new Cropper(rawImage, {
+        aspectRatio: 85 / 54,
+        viewMode: 1,
+        autoCropArea: 1,
+        responsive: true,
+        background: false,
+        movable: true,
+        zoomable: true,
+        ready: updateLivePreview
+      });
+      rawImage.addEventListener('crop', updateLivePreview);
+      rawImage.addEventListener('zoom', updateLivePreview);
+      setTimeout(updateLivePreview, 200);
+    }
+
+    function closeEditor() {
+      editorModal.style.display = 'none';
+      if (cropper) { cropper.destroy(); cropper = null; }
+      rawImage.removeEventListener('crop', updateLivePreview);
+      rawImage.removeEventListener('zoom', updateLivePreview);
+      rawImage.src = '';
+      clearTimeout(liveUpdateTimer);
+    }
+
+    function applyEdits() {
+      if (!cropper) { showToast('⚠️ انتظر تحميل الأداة'); return; }
+      const threshold = parseInt(thresholdInput.value, 10);
+      let croppedCanvas = cropper.getCroppedCanvas({ width: 1500 });
+      if (!croppedCanvas) { showToast('⚠️ تعذر القص'); return; }
+      
+      const ctx = croppedCanvas.getContext('2d');
+      const imageData = ctx.getImageData(0, 0, croppedCanvas.width, croppedCanvas.height);
+      const data = imageData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const finalColor = (gray > threshold) ? 255 : Math.min(255, gray * 0.9);
+        data[i] = data[i + 1] = data[i + 2] = finalColor;
+      }
+      ctx.putImageData(imageData, 0, 0);
+      
+      processedImages[currentSide] = croppedCanvas.toDataURL('image/jpeg', 0.92);
+      updatePreview(currentSide, processedImages[currentSide]);
+      checkReady();
+      closeEditor();
+      showToast('✅ تم حفظ الصورة بنجاح');
+      if (currentSide === 'front') fileFront.value = '';
+      else fileBack.value = '';
+    }
+
+    // ========== الأحداث ==========
+    document.getElementById('frontCardTrigger').addEventListener('click', () => fileFront.click());
+    document.getElementById('backCardTrigger').addEventListener('click', () => fileBack.click());
+    
+    fileFront.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (f) { const r = new FileReader(); r.onload = (ev) => openEditor(ev.target.result, 'front'); r.readAsDataURL(f); }
+    });
+    fileBack.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (f) { const r = new FileReader(); r.onload = (ev) => openEditor(ev.target.result, 'back'); r.readAsDataURL(f); }
+    });
+    
+    thresholdInput.addEventListener('input', () => {
+      rangeLabel.textContent = thresholdInput.value;
+      updateLivePreview();
+    });
+    
+    document.getElementById('rotateLeftBtn').addEventListener('click', () => { if (cropper) { cropper.rotate(-90); updateLivePreview(); } });
+    document.getElementById('rotateRightBtn').addEventListener('click', () => { if (cropper) { cropper.rotate(90); updateLivePreview(); } });
+    document.getElementById('applyEditsBtn').addEventListener('click', applyEdits);
+    document.getElementById('closeEditorBtn').addEventListener('click', closeEditor);
+    editorModal.addEventListener('click', (e) => { if (e.target === editorModal) closeEditor(); });
+    document.querySelector('.modal-body').addEventListener('click', (e) => e.stopPropagation());
+
+    // ========== PDF ==========
+    window.createPDF = function() {
+      if (!processedImages.front || !processedImages.back) { showToast('⚠️ ارفع الوجه والظهر أولاً'); return; }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const cw = 85, ch = 54, gx = 8, gy = 12;
+      const rows = parseInt(copyCountSelect.value, 10) / 2;
+      const sx = (210 - (cw * 2 + gx)) / 2;
+      const draw = (img) => { for (let i = 0; i < rows; i++) { const y = 20 + i * (ch + gy); doc.addImage(img, 'JPEG', sx, y, cw, ch); doc.addImage(img, 'JPEG', sx + cw + gx, y, cw, ch); } };
+      draw(processedImages.front);
+      doc.addPage();
+      draw(processedImages.back);
+      doc.save('بطاقات_جاهزة.pdf');
+      showToast('✅ تم تحميل الملف');
+    };
+    
+    downloadBtn.addEventListener('click', createPDF);
+    checkReady();
+
+    // تسجيل Service Worker للتخزين المؤقت
+    if ('serviceWorker' in navigator) {
+      const swCode = `self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => e.waitUntil(clients.claim())); self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+    }
+  })();
+</script>
+</body>
+</html>
